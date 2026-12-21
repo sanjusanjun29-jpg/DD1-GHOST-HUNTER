@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DD1 Ghost Hunter</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:#050812;
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+
+.container{
+  width:100%;
+  max-width:700px;
+  margin:auto;
+  padding:20px 16px 40px;
+}
+
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:20px;
+}
+
+.title{
+  font-size:30px;
+  font-weight:800;
+}
+
+.title span{
+  color:#9b5cff;
+}
+
+.micIcon{
+  width:64px;
+  height:64px;
+  border:3px solid #ffb300;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:30px;
+}
+
+.inputRow{
+  display:flex;
+  gap:12px;
+  margin-bottom:18px;
+}
+
+input{
+  flex:1;
+  min-width:0;
+  padding:18px;
+  border-radius:18px;
+  border:3px solid #814cff;
+  background:#101323;
+  color:#fff;
+  font-size:16px;
+  outline:none;
+}
+
+button{
+  border:0;
+  border-radius:18px;
+  padding:0 25px;
+  font-size:17px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.join{
+  background:linear-gradient(135deg,#ffc21c,#ff4fa3);
+  color:#111;
+}
+
+.status{
+  padding:18px;
+  border:1px solid #30364d;
+  border-radius:22px;
+  background:#101422;
+  text-align:center;
+  margin-bottom:20px;
+  font-size:20px;
+}
+
+.card{
+  background:#080f1b;
+  border:1px solid #30384e;
+  border-radius:28px;
+  padding:30px;
+  margin-bottom:24px;
+  box-shadow:0 10px 35px rgba(0,0,0,.25);
+}
+
+.live{
+  color:#ff4141;
+  font-size:22px;
+  font-weight:800;
+}
+
+.online{
+  color:#19ef91;
+  font-size:22px;
+  font-weight:800;
+  text-align:right;
+}
+
+.top{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.roomId{
+  margin:30px 0;
+  font-size:30px;
+  font-weight:800;
+  line-height:1.35;
+  word-break:break-word;
+}
+
+.info{
+  display:flex;
+  justify-content:space-between;
+  gap:20px;
+  margin-bottom:25px;
+}
+
+.infoBox{
+  flex:1;
+}
+
+.label{
+  color:#777f93;
+  font-size:14px;
+  margin-bottom:8px;
+}
+
+.value{
+  font-size:18px;
+}
+
+.voice{
+  width:100%;
+  padding:18px;
+  border-radius:20px;
+  background:#05221e;
+  border:2px solid #087f69;
+  color:#24efbd;
+  font-size:18px;
+}
+
+.sectionTitle{
+  font-size:22px;
+  font-weight:800;
+  margin:25px 0 12px;
+}
+
+.empty{
+  padding:25px;
+  border-radius:20px;
+  border:1px solid #30384e;
+  background:#101422;
+  color:#8991a5;
+  text-align:center;
+}
+
+.footer{
+  margin-top:25px;
+  padding:18px;
+  border-radius:18px;
+  background:#111426;
+  color:#8d94a8;
+  font-size:14px;
+  line-height:1.5;
+}
+
+@media(max-width:520px){
+  .inputRow{
+    flex-direction:column;
+  }
+
+  .join{
+    min-height:55px;
+  }
+
+  .top{
+    flex-direction:column;
+  }
+
+  .online{
+    text-align:left;
+  }
+
+  .roomId{
+    font-size:25px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="title">DD1 <span>Ghost Hunter</span></div>
+    <div class="micIcon">🎙️</div>
+  </div>
+
+  <div class="inputRow">
+    <input
+      id="roomLink"
+      type="url"
+      placeholder="Paste ShareChat room link"
+      autocomplete="off"
+    >
+    <button class="join" onclick="joinRoom()">JOIN</button>
+  </div>
+
+  <div id="status" class="status">
+    🟡 Paste a ShareChat room link
+  </div>
+
+  <div id="roomCard" class="card" style="display:none;">
+
+    <div class="top">
+      <div class="live">🔴 LIVE</div>
+      <div class="online">🟢 Room detected</div>
+    </div>
+
+    <div id="roomId" class="roomId">Room ID</div>
+
+    <div class="info">
+      <div class="infoBox">
+        <div class="label">HOST</div>
+        <div class="value">Official data unavailable</div>
+      </div>
+
+      <div class="infoBox">
+        <div class="label">ROOM</div>
+        <div class="value">ShareChat room</div>
+      </div>
+    </div>
+
+    <button class="voice" onclick="toggleMic()">
+      🎙️ MICROPHONE TEST
+    </button>
+
+  </div>
+
+  <div class="sectionTitle">🎙️ LIVE SPEAKERS</div>
+  <div class="empty">
+    Live speaker data unavailable.<br>
+    Official ShareChat integration is required.
+  </div>
+
+  <div class="sectionTitle">💬 REAL-TIME COMMENTS</div>
+  <div class="empty">
+    Live comment data unavailable.<br>
+    Official ShareChat integration is required.
+  </div>
+
+  <div class="footer" id="footer">
+    DD1 Ghost Hunter • Waiting for a ShareChat room link
+  </div>
+
+</div>
+
+<script>
+let micStream = null;
+let micOn = false;
+
+function getRoomId(link){
+  try{
+    const url = new URL(link);
+
+    const parts = url.pathname.split("/").filter(Boolean);
+
+    const index = parts.indexOf("chatroom");
+
+    if(index !== -1 && parts[index + 1]){
+      return parts[index + 1];
+    }
+
+    return null;
+  }catch(e){
+    return null;
+  }
+}
+
+function joinRoom(){
+
+  const input = document.getElementById("roomLink");
+  const link = input.value.trim();
+
+  if(!link){
+    setStatus("🔴 Please paste a ShareChat room link");
+    return;
+  }
+
+  const roomId = getRoomId(link);
+
+  if(!roomId){
+    setStatus("🔴 Invalid ShareChat chatroom link");
+    return;
+  }
+
+  document.getElementById("roomCard").style.display = "block";
+  document.getElementById("roomId").textContent =
+    "Room ID: " + roomId;
+
+  document.getElementById("footer").textContent =
+    "Room ID: " + roomId +
+    " • Official ShareChat data unavailable";
+
+  setStatus("🟢 Room link detected");
+
+  /*
+    Open the original ShareChat room.
+    This does NOT pretend to provide unofficial
+    live speaker/comment data.
+  */
+  window.open(link, "_blank");
+}
+
+async function toggleMic(){
+
+  const button = document.querySelector(".voice");
+
+  if(micOn && micStream){
+
+    micStream.getTracks().forEach(function(track){
+      track.stop();
+    });
+
+    micStream = null;
+    micOn = false;
+
+    button.textContent = "🎙️ MICROPHONE TEST";
+    button.style.color = "#24efbd";
+
+    setStatus("🟡 Microphone turned off");
+    return;
+  }
+
+  try{
+
+    if(!navigator.mediaDevices ||
+       !navigator.mediaDevices.getUserMedia){
+
+      setStatus("🔴 Microphone is not supported here");
+      return;
+    }
+
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio:true
+    });
+
+    micOn = true;
+
+    button.textContent = "🎙️ MICROPHONE ON";
+    button.style.color = "#00ffae";
+
+    setStatus("🟢 Microphone permission granted");
+
+  }catch(error){
+
+    console.error(error);
+
+    setStatus(
+      "🔴 Microphone permission denied or unavailable"
+    );
+  }
+}
+
+function setStatus(message){
+  document.getElementById("status").textContent = message;
+}
+
+document.getElementById("roomLink").addEventListener(
+  "input",
+  function(){
+
+    const value = this.value.trim();
+
+    if(!value){
+      setStatus("🟡 Paste a ShareChat room link");
+      return;
+    }
+
+    const roomId = getRoomId(value);
+
+    if(roomId){
+      setStatus("🟡 Room link detected");
+    }else{
+      setStatus("⚠️ Checking room link...");
+    }
+  }
+);
+</script>
+
+</body>
+</html>
