@@ -36,9 +36,7 @@ body{
   font-weight:800;
 }
 
-.title span{
-  color:#a855f7;
-}
+.title span{color:#a855f7}
 
 .mic{
   width:70px;
@@ -62,9 +60,7 @@ input{
   outline:none;
 }
 
-input::placeholder{
-  color:#777;
-}
+input::placeholder{color:#777}
 
 button{
   width:100%;
@@ -115,7 +111,7 @@ button{
 
 .roomid{
   margin-top:25px;
-  font-size:24px;
+  font-size:20px;
   line-height:1.5;
   word-break:break-word;
 }
@@ -138,6 +134,13 @@ button{
   font-size:19px;
 }
 
+.refresh{
+  background:#171d35;
+  border:2px solid #8b4cff;
+  color:#c9b5ff;
+  font-size:18px;
+}
+
 .section{
   margin-top:34px;
   font-size:25px;
@@ -156,9 +159,7 @@ button{
   line-height:1.5;
 }
 
-.hidden{
-  display:none;
-}
+.hidden{display:none}
 
 .footer{
   margin-top:35px;
@@ -199,11 +200,11 @@ button{
   <div id="roomCard" class="card hidden">
 
     <div class="live">
-      🔴 LIVE
+      🔴 ROOM
     </div>
 
     <div class="detected">
-      🟢 Room detected
+      🟢 Room link detected
     </div>
 
     <div class="roomid">
@@ -212,13 +213,31 @@ button{
     </div>
 
     <div class="label">HOST</div>
-    <div class="value">Official data unavailable</div>
+    <div id="hostValue" class="value">
+      No integration data
+    </div>
 
     <div class="label">ROOM</div>
-    <div class="value">ShareChat room</div>
+    <div id="roomNameValue" class="value">
+      No integration data
+    </div>
+
+    <div class="label">ACTIVE ONLINE</div>
+    <div id="onlineValue" class="value">
+      No integration data
+    </div>
+
+    <div class="label">LIVE SPEAKERS</div>
+    <div id="speakerValue" class="value">
+      No integration data
+    </div>
 
     <button class="micbtn" onclick="microphoneTest()">
       🎙️ MICROPHONE TEST
+    </button>
+
+    <button class="refresh" onclick="loadIntegrationData()">
+      🔄 CHECK INTEGRATION DATA
     </button>
 
     <div id="micStatus" class="status hidden"></div>
@@ -229,18 +248,16 @@ button{
     🎙️ LIVE SPEAKERS
   </div>
 
-  <div class="info">
-    Live speaker data unavailable.<br>
-    Official ShareChat integration is required.
+  <div id="speakerInfo" class="info">
+    No live speaker data received.
   </div>
 
   <div class="section">
     💬 REAL-TIME COMMENTS
   </div>
 
-  <div class="info">
-    Live comment data unavailable.<br>
-    Official ShareChat integration is required.
+  <div id="commentInfo" class="info">
+    No real-time comment data received.
   </div>
 
   <div id="footerRoom" class="info hidden"></div>
@@ -253,6 +270,34 @@ button{
 
 <script>
 
+/*
+====================================================
+DD1 GHOST HUNTER - INTEGRATION CONFIG
+====================================================
+
+IMPORTANT:
+
+ಈ URL ಅನ್ನು ShareChat official integration/API
+endpoint ಸಿಕ್ಕಾಗ ಮಾತ್ರ ಹಾಕಬೇಕು.
+
+ಈಗ ಖಾಲಿ ಇಟ್ಟಿದ್ದೇವೆ.
+
+ಉದಾಹರಣೆ:
+const INTEGRATION_ENDPOINT =
+  "https://YOUR-SERVER.example/api/sharechat/room";
+
+Fake/demo data ಇಲ್ಲ.
+====================================================
+*/
+
+const INTEGRATION_ENDPOINT = "";
+
+
+/* Current room */
+let currentRoomId = null;
+
+
+/* Extract ShareChat room ID */
 function extractRoomId(link){
 
   try{
@@ -273,6 +318,7 @@ function extractRoomId(link){
 }
 
 
+/* Join / detect room */
 function joinRoom(){
 
   const input =
@@ -318,11 +364,7 @@ function joinRoom(){
   }
 
 
-  /*
-    IMPORTANT:
-    Do NOT redirect to ShareChat.
-    The room is displayed inside DD1 Ghost Hunter.
-  */
+  currentRoomId = id;
 
   roomId.textContent = id;
 
@@ -337,16 +379,219 @@ function joinRoom(){
     "Room ID: " +
     id +
     "<br><br>" +
-    "Official ShareChat data unavailable";
+    "Waiting for official integration data...";
+
+
+  /*
+    Clear previous integration values.
+    No fake/sample values.
+  */
+
+  setValue("hostValue","No integration data");
+  setValue("roomNameValue","No integration data");
+  setValue("onlineValue","No integration data");
+  setValue("speakerValue","No integration data");
+
+  document.getElementById("speakerInfo").innerHTML =
+    "No live speaker data received.";
+
+  document.getElementById("commentInfo").innerHTML =
+    "No real-time comment data received.";
 
 
   window.scrollTo({
-    top: card.offsetTop - 20,
-    behavior: "smooth"
+    top:card.offsetTop - 20,
+    behavior:"smooth"
   });
+
+
+  /*
+    Try integration only if an endpoint
+    has actually been configured.
+  */
+
+  loadIntegrationData();
+}
+
+
+/* Safely update text */
+function setValue(id,value){
+
+  const element =
+    document.getElementById(id);
+
+  if(!element) return;
+
+  element.textContent =
+    value === undefined ||
+    value === null ||
+    value === ""
+      ? "No integration data"
+      : String(value);
+}
+
+
+/*
+====================================================
+INTEGRATION REQUEST
+====================================================
+*/
+
+async function loadIntegrationData(){
+
+  if(!currentRoomId){
+
+    return;
+  }
+
+
+  if(!INTEGRATION_ENDPOINT){
+
+    document.getElementById("status").innerHTML =
+      "🟡 Room detected — official integration endpoint not configured";
+
+    return;
+  }
+
+
+  document.getElementById("status").innerHTML =
+    "🟡 Requesting integration data...";
+
+
+  try{
+
+    const endpoint =
+      INTEGRATION_ENDPOINT +
+      "?roomId=" +
+      encodeURIComponent(currentRoomId);
+
+
+    const response =
+      await fetch(endpoint,{
+        method:"GET",
+        headers:{
+          "Accept":"application/json"
+        },
+        cache:"no-store"
+      });
+
+
+    if(!response.ok){
+
+      throw new Error(
+        "Integration HTTP " + response.status
+      );
+    }
+
+
+    const data =
+      await response.json();
+
+
+    /*
+      Expected integration response:
+
+      {
+        "host": "...",
+        "roomName": "...",
+        "activeOnline": 10,
+        "liveSpeakers": 3,
+        "comments": [...]
+      }
+
+      Only fields actually returned by
+      the integration are displayed.
+    */
+
+
+    setValue(
+      "hostValue",
+      data.host
+    );
+
+
+    setValue(
+      "roomNameValue",
+      data.roomName
+    );
+
+
+    setValue(
+      "onlineValue",
+      data.activeOnline
+    );
+
+
+    setValue(
+      "speakerValue",
+      data.liveSpeakers
+    );
+
+
+    if(
+      Array.isArray(data.comments) &&
+      data.comments.length > 0
+    ){
+
+      document.getElementById(
+        "commentInfo"
+      ).textContent =
+        data.comments
+          .map(comment => String(comment))
+          .join("\n");
+
+    }else{
+
+      document.getElementById(
+        "commentInfo"
+      ).textContent =
+        "No real-time comment data received.";
+
+    }
+
+
+    if(
+      data.liveSpeakers !== undefined &&
+      data.liveSpeakers !== null
+    ){
+
+      document.getElementById(
+        "speakerInfo"
+      ).textContent =
+        "Live speakers: " +
+        data.liveSpeakers;
+
+    }else{
+
+      document.getElementById(
+        "speakerInfo"
+      ).textContent =
+        "No live speaker data received.";
+
+    }
+
+
+    document.getElementById("status").innerHTML =
+      "🟢 Integration data received";
+
+
+  }catch(error){
+
+    console.error(error);
+
+    document.getElementById("status").innerHTML =
+      "🔴 Integration request failed";
+
+  }
 
 }
 
+
+/*
+====================================================
+MICROPHONE TEST
+====================================================
+*/
 
 async function microphoneTest(){
 
@@ -358,6 +603,19 @@ async function microphoneTest(){
   micStatus.innerHTML =
     "🎙️ Requesting microphone permission...";
 
+
+  if(
+    !navigator.mediaDevices ||
+    !navigator.mediaDevices.getUserMedia
+  ){
+
+    micStatus.innerHTML =
+      "🔴 Microphone API unavailable in this browser";
+
+    return;
+  }
+
+
   try{
 
     const stream =
@@ -365,14 +623,19 @@ async function microphoneTest(){
         audio:true
       });
 
+
     micStatus.innerHTML =
       "🟢 Microphone permission granted";
+
 
     stream.getTracks().forEach(
       track => track.stop()
     );
 
+
   }catch(error){
+
+    console.error(error);
 
     micStatus.innerHTML =
       "🔴 Microphone permission denied or unavailable";
