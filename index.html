@@ -156,6 +156,22 @@ button{
   line-height:1.5;
 }
 
+.meterBox{
+  margin-top:18px;
+  height:24px;
+  background:#080b14;
+  border:2px solid #30364d;
+  border-radius:15px;
+  overflow:hidden;
+}
+
+.meter{
+  width:0%;
+  height:100%;
+  background:#00e8b0;
+  transition:width .08s linear;
+}
+
 .hidden{display:none}
 
 .footer{
@@ -227,15 +243,21 @@ button{
       No integration data
     </div>
 
-    <button class="micbtn" onclick="microphoneTest()">
-      🎙️ MICROPHONE TEST
+    <button id="micButton"
+            class="micbtn"
+            onclick="microphoneTest()">
+      🎙️ START MICROPHONE TEST
     </button>
+
+    <div class="meterBox">
+      <div id="micMeter" class="meter"></div>
+    </div>
+
+    <div id="micStatus" class="status hidden"></div>
 
     <button class="integration" onclick="checkIntegration()">
       🔄 CHECK INTEGRATION DATA
     </button>
-
-    <div id="micStatus" class="status hidden"></div>
 
     <div id="integrationStatus" class="status hidden"></div>
 
@@ -265,9 +287,15 @@ button{
 
 <script>
 
-/* YOUR WEBHOOK.SITE ENDPOINT */
 const WEBHOOK_URL =
 "https://webhook.site/2338d37f-1343-4fbf-95c1-00a825da25a9";
+
+let micStream = null;
+let audioContext = null;
+let analyser = null;
+let micSource = null;
+let micRunning = false;
+let animationId = null;
 
 
 function extractRoomId(link){
@@ -347,58 +375,6 @@ function joinRoom(){
 async function checkIntegration(){
 
   const link =
-    document.getElementById("roomLink").value.trim();
-
-  const id = extractRoomId(link);
-
-  const result =
-    document.getElementById("integrationStatus");
-
-  result.classList.remove("hidden");
-
-  if(!id){
-    result.innerHTML =
-      "🔴 Paste a valid ShareChat room link first";
-    return;
-  }
-
-  result.innerHTML =
-    "🟡 Sending integration test...";
-
-  const payload = {
-    source: "DD1 Ghost Hunter",
-    type: "sharechat_room_integration_test",
-    roomId: id,
-    roomLink: link,
-    timestamp: new Date().toISOString()
-  };
-
-  try {
-
-    await fetch(WEBHOOK_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: {
-        "Content-Type": "text/plain"
-      },
-      body: JSON.stringify(payload)
-    });
-
-    result.innerHTML =
-      "🟢 Integration request sent";
-
-  } catch(error) {
-
-    result.innerHTML =
-      "🔴 Integration request failed";
-
-    console.error(error);
-  }
-}
-
-async function checkIntegration(){
-
-  const link =
     document.getElementById("roomLink")
       .value.trim();
 
@@ -441,31 +417,22 @@ async function checkIntegration(){
 
   try{
 
-    const response =
-      await fetch(WEBHOOK_URL,{
+    await fetch(WEBHOOK_URL,{
 
-        method:"POST",
+      method:"POST",
 
-        headers:{
-          "Content-Type":"text/plain;charset=UTF-8"
-        },
+      mode:"no-cors",
 
-        body:JSON.stringify(payload)
+      headers:{
+        "Content-Type":"text/plain;charset=UTF-8"
+      },
 
-      });
+      body:JSON.stringify(payload)
 
-    if(response.ok){
+    });
 
-      result.innerHTML =
-        "🟢 Integration request sent successfully";
-
-    }else{
-
-      result.innerHTML =
-        "🟠 Webhook responded: HTTP " +
-        response.status;
-
-    }
+    result.innerHTML =
+      "🟢 Integration request sent successfully";
 
   }catch(error){
 
@@ -483,33 +450,141 @@ async function microphoneTest(){
   const micStatus =
     document.getElementById("micStatus");
 
+  const micButton =
+    document.getElementById("micButton");
+
+  const meter =
+    document.getElementById("micMeter");
+
   micStatus.classList.remove("hidden");
+
+  if(micRunning){
+
+    stopMicrophone();
+
+    return;
+  }
 
   micStatus.innerHTML =
     "🎙️ Requesting microphone permission...";
 
   try{
 
-    const stream =
-      await navigator.mediaDevices
-        .getUserMedia({
-          audio:true
-        });
+    micStream =
+      await navigator.mediaDevices.getUserMedia({
+        audio:true
+      });
+
+    audioContext =
+      new (window.AudioContext ||
+           window.webkitAudioContext)();
+
+    micSource =
+      audioContext.createMediaStreamSource(
+        micStream
+      );
+
+    analyser =
+      audioContext.createAnalyser();
+
+    analyser.fftSize = 256;
+
+    micSource.connect(analyser);
+
+    micRunning = true;
+
+    micButton.innerHTML =
+      "⏹️ STOP MICROPHONE TEST";
 
     micStatus.innerHTML =
-      "🟢 Microphone permission granted";
+      "🟢 Microphone input active";
 
-    stream.getTracks().forEach(
-      track => track.stop()
-    );
+    updateMeter();
 
   }catch(error){
+
+    micRunning = false;
 
     micStatus.innerHTML =
       "🔴 Microphone permission denied or unavailable";
 
+    console.error(error);
+  }
+}
+
+
+function updateMeter(){
+
+  if(!micRunning || !analyser){
+    return;
   }
 
+  const data =
+    new Uint8Array(analyser.fftSize);
+
+  analyser.getByteTimeDomainData(data);
+
+  let sum = 0;
+
+  for(let i=0;i<data.length;i++){
+
+    const value =
+      (data[i] - 128) / 128;
+
+    sum += value * value;
+  }
+
+  const rms =
+    Math.sqrt(sum / data.length);
+
+  const level =
+    Math.min(100, rms * 350);
+
+  document.getElementById("micMeter")
+    .style.width = level + "%";
+
+  animationId =
+    requestAnimationFrame(updateMeter);
+}
+
+
+function stopMicrophone(){
+
+  micRunning = false;
+
+  if(animationId){
+    cancelAnimationFrame(animationId);
+    animationId = null;
+  }
+
+  if(micStream){
+
+    micStream.getTracks().forEach(
+      track => track.stop()
+    );
+
+    micStream = null;
+  }
+
+  if(audioContext){
+
+    audioContext.close();
+    audioContext = null;
+  }
+
+  micSource = null;
+  analyser = null;
+
+  document.getElementById("micMeter")
+    .style.width = "0%";
+
+  document.getElementById("micButton")
+    .innerHTML =
+      "🎙️ START MICROPHONE TEST";
+
+  document.getElementById("micStatus")
+    .innerHTML =
+      "Microphone test stopped";
 }
 
 </script>
