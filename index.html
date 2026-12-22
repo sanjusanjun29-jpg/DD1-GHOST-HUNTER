@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-
 <title>DD1 Ghost Hunter</title>
 
 <style>
@@ -60,8 +59,6 @@ input{
   outline:none;
 }
 
-input::placeholder{color:#777}
-
 button{
   width:100%;
   margin-top:20px;
@@ -111,7 +108,7 @@ button{
 
 .roomid{
   margin-top:25px;
-  font-size:20px;
+  font-size:24px;
   line-height:1.5;
   word-break:break-word;
 }
@@ -134,11 +131,11 @@ button{
   font-size:19px;
 }
 
-.refresh{
-  background:#171d35;
-  border:2px solid #8b4cff;
-  color:#c9b5ff;
-  font-size:18px;
+.integration{
+  background:#19132f;
+  border:3px solid #8b4cff;
+  color:#d7b8ff;
+  font-size:19px;
 }
 
 .section{
@@ -199,9 +196,7 @@ button{
 
   <div id="roomCard" class="card hidden">
 
-    <div class="live">
-      🔴 ROOM
-    </div>
+    <div class="live">🔴 ROOM</div>
 
     <div class="detected">
       🟢 Room link detected
@@ -213,22 +208,22 @@ button{
     </div>
 
     <div class="label">HOST</div>
-    <div id="hostValue" class="value">
+    <div id="hostData" class="value">
       No integration data
     </div>
 
     <div class="label">ROOM</div>
-    <div id="roomNameValue" class="value">
+    <div id="roomData" class="value">
       No integration data
     </div>
 
     <div class="label">ACTIVE ONLINE</div>
-    <div id="onlineValue" class="value">
+    <div id="onlineData" class="value">
       No integration data
     </div>
 
     <div class="label">LIVE SPEAKERS</div>
-    <div id="speakerValue" class="value">
+    <div id="speakerData" class="value">
       No integration data
     </div>
 
@@ -236,11 +231,13 @@ button{
       🎙️ MICROPHONE TEST
     </button>
 
-    <button class="refresh" onclick="loadIntegrationData()">
+    <button class="integration" onclick="checkIntegration()">
       🔄 CHECK INTEGRATION DATA
     </button>
 
     <div id="micStatus" class="status hidden"></div>
+
+    <div id="integrationStatus" class="status hidden"></div>
 
   </div>
 
@@ -248,7 +245,7 @@ button{
     🎙️ LIVE SPEAKERS
   </div>
 
-  <div id="speakerInfo" class="info">
+  <div class="info">
     No live speaker data received.
   </div>
 
@@ -256,11 +253,9 @@ button{
     💬 REAL-TIME COMMENTS
   </div>
 
-  <div id="commentInfo" class="info">
+  <div class="info">
     No real-time comment data received.
   </div>
-
-  <div id="footerRoom" class="info hidden"></div>
 
   <div class="footer">
     DD1 Ghost Hunter
@@ -270,43 +265,21 @@ button{
 
 <script>
 
-/*
-====================================================
-DD1 GHOST HUNTER - INTEGRATION CONFIG
-====================================================
-
-IMPORTANT:
-
-ಈ URL ಅನ್ನು ShareChat official integration/API
-endpoint ಸಿಕ್ಕಾಗ ಮಾತ್ರ ಹಾಕಬೇಕು.
-
-ಈಗ ಖಾಲಿ ಇಟ್ಟಿದ್ದೇವೆ.
-
-ಉದಾಹರಣೆ:
-const INTEGRATION_ENDPOINT =
-  "https://YOUR-SERVER.example/api/sharechat/room";
-
-Fake/demo data ಇಲ್ಲ.
-====================================================
-*/
-
-const INTEGRATION_ENDPOINT = "";
+/* YOUR WEBHOOK.SITE ENDPOINT */
+const WEBHOOK_URL =
+"https://webhook.site/2338d37f-1343-4fbf-95c1-00a825da25a9";
 
 
-/* Current room */
-let currentRoomId = null;
-
-
-/* Extract ShareChat room ID */
 function extractRoomId(link){
 
   try{
 
     const url = new URL(link);
 
-    const match = url.pathname.match(
-      /\/chatroom\/([a-zA-Z0-9-]+)/
-    );
+    const match =
+      url.pathname.match(
+        /\/chatroom\/([a-zA-Z0-9-]+)/
+      );
 
     if(match){
       return match[1];
@@ -318,7 +291,6 @@ function extractRoomId(link){
 }
 
 
-/* Join / detect room */
 function joinRoom(){
 
   const input =
@@ -336,9 +308,6 @@ function joinRoom(){
   const roomId =
     document.getElementById("roomId");
 
-  const footerRoom =
-    document.getElementById("footerRoom");
-
   if(!link){
 
     status.innerHTML =
@@ -349,9 +318,7 @@ function joinRoom(){
     return;
   }
 
-
   const id = extractRoomId(link);
-
 
   if(!id){
 
@@ -363,9 +330,6 @@ function joinRoom(){
     return;
   }
 
-
-  currentRoomId = id;
-
   roomId.textContent = id;
 
   status.innerHTML =
@@ -373,225 +337,104 @@ function joinRoom(){
 
   card.classList.remove("hidden");
 
-  footerRoom.classList.remove("hidden");
-
-  footerRoom.innerHTML =
-    "Room ID: " +
-    id +
-    "<br><br>" +
-    "Waiting for official integration data...";
-
-
-  /*
-    Clear previous integration values.
-    No fake/sample values.
-  */
-
-  setValue("hostValue","No integration data");
-  setValue("roomNameValue","No integration data");
-  setValue("onlineValue","No integration data");
-  setValue("speakerValue","No integration data");
-
-  document.getElementById("speakerInfo").innerHTML =
-    "No live speaker data received.";
-
-  document.getElementById("commentInfo").innerHTML =
-    "No real-time comment data received.";
-
-
   window.scrollTo({
     top:card.offsetTop - 20,
     behavior:"smooth"
   });
-
-
-  /*
-    Try integration only if an endpoint
-    has actually been configured.
-  */
-
-  loadIntegrationData();
-}
-
-
-/* Safely update text */
-function setValue(id,value){
-
-  const element =
-    document.getElementById(id);
-
-  if(!element) return;
-
-  element.textContent =
-    value === undefined ||
-    value === null ||
-    value === ""
-      ? "No integration data"
-      : String(value);
 }
 
 
 /*
-====================================================
-INTEGRATION REQUEST
-====================================================
+  INTEGRATION TEST
+
+  This sends the pasted room information
+  to your Webhook.site endpoint.
+
+  It does NOT create fake host,
+  online or speaker values.
 */
 
-async function loadIntegrationData(){
+async function checkIntegration(){
 
-  if(!currentRoomId){
+  const link =
+    document.getElementById("roomLink")
+      .value.trim();
+
+  const id =
+    extractRoomId(link);
+
+  const result =
+    document.getElementById("integrationStatus");
+
+  result.classList.remove("hidden");
+
+  if(!id){
+
+    result.innerHTML =
+      "🔴 Paste a valid ShareChat room link first";
 
     return;
   }
 
+  result.innerHTML =
+    "🟡 Sending integration test...";
 
-  if(!INTEGRATION_ENDPOINT){
+  const payload = {
 
-    document.getElementById("status").innerHTML =
-      "🟡 Room detected — official integration endpoint not configured";
+    source:"DD1 Ghost Hunter",
 
-    return;
-  }
+    type:"sharechat_room_integration_test",
 
+    roomId:id,
 
-  document.getElementById("status").innerHTML =
-    "🟡 Requesting integration data...";
+    roomLink:link,
 
+    timestamp:
+      new Date().toISOString(),
+
+    userAgent:
+      navigator.userAgent
+
+  };
 
   try{
 
-    const endpoint =
-      INTEGRATION_ENDPOINT +
-      "?roomId=" +
-      encodeURIComponent(currentRoomId);
-
-
     const response =
-      await fetch(endpoint,{
-        method:"GET",
+      await fetch(WEBHOOK_URL,{
+
+        method:"POST",
+
         headers:{
-          "Accept":"application/json"
+          "Content-Type":"application/json"
         },
-        cache:"no-store"
+
+        body:JSON.stringify(payload)
+
       });
 
+    if(response.ok){
 
-    if(!response.ok){
-
-      throw new Error(
-        "Integration HTTP " + response.status
-      );
-    }
-
-
-    const data =
-      await response.json();
-
-
-    /*
-      Expected integration response:
-
-      {
-        "host": "...",
-        "roomName": "...",
-        "activeOnline": 10,
-        "liveSpeakers": 3,
-        "comments": [...]
-      }
-
-      Only fields actually returned by
-      the integration are displayed.
-    */
-
-
-    setValue(
-      "hostValue",
-      data.host
-    );
-
-
-    setValue(
-      "roomNameValue",
-      data.roomName
-    );
-
-
-    setValue(
-      "onlineValue",
-      data.activeOnline
-    );
-
-
-    setValue(
-      "speakerValue",
-      data.liveSpeakers
-    );
-
-
-    if(
-      Array.isArray(data.comments) &&
-      data.comments.length > 0
-    ){
-
-      document.getElementById(
-        "commentInfo"
-      ).textContent =
-        data.comments
-          .map(comment => String(comment))
-          .join("\n");
+      result.innerHTML =
+        "🟢 Integration request sent successfully";
 
     }else{
 
-      document.getElementById(
-        "commentInfo"
-      ).textContent =
-        "No real-time comment data received.";
+      result.innerHTML =
+        "🟠 Webhook responded: HTTP " +
+        response.status;
 
     }
-
-
-    if(
-      data.liveSpeakers !== undefined &&
-      data.liveSpeakers !== null
-    ){
-
-      document.getElementById(
-        "speakerInfo"
-      ).textContent =
-        "Live speakers: " +
-        data.liveSpeakers;
-
-    }else{
-
-      document.getElementById(
-        "speakerInfo"
-      ).textContent =
-        "No live speaker data received.";
-
-    }
-
-
-    document.getElementById("status").innerHTML =
-      "🟢 Integration data received";
-
 
   }catch(error){
 
-    console.error(error);
-
-    document.getElementById("status").innerHTML =
+    result.innerHTML =
       "🔴 Integration request failed";
 
-  }
+    console.error(error);
 
+  }
 }
 
-
-/*
-====================================================
-MICROPHONE TEST
-====================================================
-*/
 
 async function microphoneTest(){
 
@@ -603,39 +446,22 @@ async function microphoneTest(){
   micStatus.innerHTML =
     "🎙️ Requesting microphone permission...";
 
-
-  if(
-    !navigator.mediaDevices ||
-    !navigator.mediaDevices.getUserMedia
-  ){
-
-    micStatus.innerHTML =
-      "🔴 Microphone API unavailable in this browser";
-
-    return;
-  }
-
-
   try{
 
     const stream =
-      await navigator.mediaDevices.getUserMedia({
-        audio:true
-      });
-
+      await navigator.mediaDevices
+        .getUserMedia({
+          audio:true
+        });
 
     micStatus.innerHTML =
       "🟢 Microphone permission granted";
-
 
     stream.getTracks().forEach(
       track => track.stop()
     );
 
-
   }catch(error){
-
-    console.error(error);
 
     micStatus.innerHTML =
       "🔴 Microphone permission denied or unavailable";
