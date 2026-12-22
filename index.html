@@ -344,15 +344,57 @@ function joinRoom(){
 }
 
 
-/*
-  INTEGRATION TEST
+async function checkIntegration(){
 
-  This sends the pasted room information
-  to your Webhook.site endpoint.
+  const link =
+    document.getElementById("roomLink").value.trim();
 
-  It does NOT create fake host,
-  online or speaker values.
-*/
+  const id = extractRoomId(link);
+
+  const result =
+    document.getElementById("integrationStatus");
+
+  result.classList.remove("hidden");
+
+  if(!id){
+    result.innerHTML =
+      "🔴 Paste a valid ShareChat room link first";
+    return;
+  }
+
+  result.innerHTML =
+    "🟡 Sending integration test...";
+
+  const payload = {
+    source: "DD1 Ghost Hunter",
+    type: "sharechat_room_integration_test",
+    roomId: id,
+    roomLink: link,
+    timestamp: new Date().toISOString()
+  };
+
+  try {
+
+    await fetch(WEBHOOK_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "text/plain"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    result.innerHTML =
+      "🟢 Integration request sent";
+
+  } catch(error) {
+
+    result.innerHTML =
+      "🔴 Integration request failed";
+
+    console.error(error);
+  }
+}
 
 async function checkIntegration(){
 
