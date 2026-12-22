@@ -141,7 +141,9 @@ button{
  autocomplete="off"
 >
 
-<button class="join" onclick="joinRoom()">JOIN</button>
+<button class="join" onclick="joinRoom()">
+JOIN
+</button>
 
 <div class="card">
 
@@ -174,19 +176,26 @@ button{
 
 </div>
 
+
 <div class="section">
 <h2>🎙️ LIVE SPEAKERS</h2>
+
 <div id="speakers" class="empty">
 No real live speaker data received.
 </div>
+
 </div>
+
 
 <div class="section">
 <h2>💬 REAL-TIME COMMENTS</h2>
+
 <div id="comments" class="empty">
 No real-time comment data received.
 </div>
+
 </div>
+
 
 <div id="message" class="message">
 🟡 No real integration response received yet.<br>
@@ -195,13 +204,11 @@ No fake data displayed.
 
 </div>
 
+
 <script>
 
-const WEBHOOK_URL =
-"https://webhook.site/2338d37f-1343-4fbf-95c1-00a825da25a9";
-
 let currentRoom =
-localStorage.getItem("dd1_room_link") || "";
+  localStorage.getItem("dd1_room_link") || "";
 
 let microphoneStream = null;
 let micOn = false;
@@ -270,7 +277,7 @@ async function joinRoom(){
     "🟡 Sending integration request...<br>" +
     "No fake data displayed.";
 
-  await sendWebhook(
+  await sendIntegration(
     getRoomId(link),
     link,
     "room_join"
@@ -278,9 +285,9 @@ async function joinRoom(){
 }
 
 
-/* WEBHOOK */
+/* SEND TO OUR RENDER SERVER */
 
-async function sendWebhook(
+async function sendIntegration(
   roomId,
   link,
   eventType
@@ -288,50 +295,85 @@ async function sendWebhook(
 
   const payload = {
 
-    source:"DD1 Ghost Hunter",
+    source: "DD1 Ghost Hunter",
 
-    type:"sharechat_room_integration",
+    type: "sharechat_room_integration",
 
-    event:eventType,
+    event: eventType,
 
-    roomId:roomId,
+    roomId: roomId,
 
-    roomLink:link,
+    roomLink: link,
 
-    timestamp:new Date().toISOString(),
+    timestamp:
+      new Date().toISOString(),
 
-    userAgent:navigator.userAgent
+    userAgent:
+      navigator.userAgent
   };
+
 
   try{
 
-    await fetch(WEBHOOK_URL,{
+    const response =
+      await fetch("/api/integration",{
 
-      method:"POST",
+        method:"POST",
 
-      mode:"no-cors",
+        headers:{
+          "Content-Type":
+            "application/json"
+        },
 
-      headers:{
-        "Content-Type":
-        "text/plain;charset=UTF-8"
-      },
+        body:
+          JSON.stringify(payload)
+      });
 
-      body:JSON.stringify(payload)
 
-    });
+    const data =
+      await response.json();
+
+
+    if(!response.ok){
+
+      throw new Error(
+        data.error ||
+        "Integration request failed"
+      );
+    }
+
 
     document.getElementById("message").innerHTML =
-      "🟢 Integration request sent.<br>" +
-      "Webhook request sent successfully.<br>" +
-      "No fake data displayed.";
+      "🟢 Integration request received by server.<br>" +
+      "Real ShareChat data available: " +
+      (data.dataAvailable ? "YES" : "NO") +
+      "<br>No fake data displayed.";
+
+
+    /*
+     * IMPORTANT:
+     * Only real data is displayed.
+     * The current server says dataAvailable=false,
+     * so Host/Room/Online/Speakers remain unavailable.
+     */
+
+    if(data.dataAvailable === true){
+
+      updateRealData(data);
+
+    }
 
   }catch(error){
 
+    console.error(
+      "Integration error:",
+      error
+    );
+
     document.getElementById("message").innerHTML =
       "🔴 Integration request failed.<br>" +
+      "Server could not receive the request.<br>" +
       "No fake data displayed.";
-
-    console.error(error);
   }
 }
 
@@ -339,11 +381,6 @@ async function sendWebhook(
 /* CHECK INTEGRATION */
 
 async function checkIntegration(){
-
-  /*
-   * First try the currently typed link.
-   * If empty, use the saved link.
-   */
 
   const typedLink =
     document.getElementById("roomLink")
@@ -355,11 +392,6 @@ async function checkIntegration(){
     localStorage.getItem("dd1_room_link") ||
     "";
 
-  /*
-   * Important fix:
-   * Even after refresh, the saved room link
-   * is restored and can be checked.
-   */
 
   if(!setRoom(link)){
 
@@ -369,18 +401,99 @@ async function checkIntegration(){
     return;
   }
 
+
   const roomId =
     getRoomId(link);
 
+
   document.getElementById("message").innerHTML =
-    "🟡 Sending integration check...<br>" +
+    "🟡 Checking integration...<br>" +
     "Only real data will be displayed.";
 
-  await sendWebhook(
+
+  await sendIntegration(
     roomId,
     link,
     "integration_check"
   );
+}
+
+
+/* REAL DATA ONLY */
+
+function updateRealData(data){
+
+  if(data.host){
+
+    document.getElementById("host")
+      .textContent = data.host;
+
+  }
+
+
+  if(data.room){
+
+    document.getElementById("roomName")
+      .textContent = data.room;
+
+  }
+
+
+  if(
+    data.activeOnline !== null &&
+    data.activeOnline !== undefined
+  ){
+
+    document.getElementById("online")
+      .textContent = data.activeOnline;
+
+  }
+
+
+  if(
+    Array.isArray(data.speakers)
+  ){
+
+    if(data.speakers.length > 0){
+
+      document.getElementById("speakerCount")
+        .textContent =
+        data.speakers.length;
+
+      document.getElementById("speakers")
+        .innerHTML =
+        data.speakers
+          .map(name =>
+            "<div>" +
+            escapeHtml(String(name)) +
+            "</div>"
+          )
+          .join("");
+
+    }
+
+  }
+
+
+  if(
+    Array.isArray(data.comments)
+  ){
+
+    if(data.comments.length > 0){
+
+      document.getElementById("comments")
+        .innerHTML =
+        data.comments
+          .map(comment =>
+            "<div>" +
+            escapeHtml(String(comment)) +
+            "</div>"
+          )
+          .join("<hr>");
+
+    }
+
+  }
 }
 
 
@@ -391,7 +504,9 @@ window.addEventListener(
   function(){
 
     const savedRoom =
-      localStorage.getItem("dd1_room_link");
+      localStorage.getItem(
+        "dd1_room_link"
+      );
 
     if(savedRoom){
 
@@ -413,42 +528,52 @@ window.addEventListener(
 async function toggleMic(){
 
   const button =
-    document.getElementById("micButton");
+    document.getElementById(
+      "micButton"
+    );
+
 
   if(!micOn){
 
     try{
 
       microphoneStream =
-        await navigator.mediaDevices.getUserMedia({
-          audio:true
-        });
+        await navigator.mediaDevices
+          .getUserMedia({
+            audio:true
+          });
+
 
       micOn = true;
 
       button.textContent =
         "🎙️ MICROPHONE ON";
 
-      button.classList.add("micOn");
+      button.classList.add(
+        "micOn"
+      );
 
     }catch(error){
+
+      console.error(error);
 
       alert(
         "Microphone permission was not granted."
       );
-
     }
+
 
   }else{
 
     if(microphoneStream){
 
       microphoneStream
-      .getTracks()
-      .forEach(
-        track => track.stop()
-      );
+        .getTracks()
+        .forEach(
+          track => track.stop()
+        );
     }
+
 
     microphoneStream = null;
 
@@ -457,8 +582,23 @@ async function toggleMic(){
     button.textContent =
       "🎙️ MICROPHONE OFF";
 
-    button.classList.remove("micOn");
+    button.classList.remove(
+      "micOn"
+    );
   }
+}
+
+
+/* SAFE TEXT */
+
+function escapeHtml(text){
+
+  const div =
+    document.createElement("div");
+
+  div.textContent = text;
+
+  return div.innerHTML;
 }
 
 </script>
