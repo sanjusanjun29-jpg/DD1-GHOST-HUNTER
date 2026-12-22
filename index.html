@@ -1,460 +1,558 @@
-<!DOCTYPE html>  <html lang="en">  
-<head>  
-<meta charset="UTF-8">  
-<meta name="viewport" content="width=device-width, initial-scale=1.0">  <title>DD1 Ghost Hunter</title>  <style>  
-*{box-sizing:border-box}  
-  
-body{  
-  margin:0;  
-  background:#050817;  
-  color:#fff;  
-  font-family:Arial,sans-serif;  
-}  
-  
-.container{  
-  max-width:700px;  
-  margin:auto;  
-  padding:28px 22px 60px;  
-}  
-  
-h1{  
-  font-size:38px;  
-  font-weight:400;  
-  margin:10px 0 35px;  
-}  
-  
-h1 span{  
-  color:#a23cff;  
-}  
-  
-.mic{  
-  text-align:center;  
-  font-size:90px;  
-  margin-bottom:35px;  
-}  
-  
-input{  
-  width:100%;  
-  padding:20px;  
-  border-radius:35px;  
-  border:3px solid #8e3cff;  
-  background:#080c1d;  
-  color:#fff;  
-  font-size:18px;  
-  outline:none;  
-}  
-  
-button{  
-  width:100%;  
-  padding:20px;  
-  margin-top:25px;  
-  border-radius:40px;  
-  border:3px solid #a23cff;  
-  background:#261044;  
-  color:white;  
-  font-size:20px;  
-  font-weight:bold;  
-}  
-  
-.join{  
-  border:0;  
-  background:linear-gradient(90deg,#ffb000,#ff3868);  
-  color:#111;  
-  font-size:25px;  
-}  
-  
-.card{  
-  margin-top:25px;  
-  padding:28px;  
-  border:2px solid #273553;  
-  border-radius:35px;  
-  background:#080d20;  
-}  
-  
-.status{  
-  font-size:22px;  
-  color:#ffd52f;  
-  margin-bottom:25px;  
-}  
-  
-.label{  
-  color:#7e879c;  
-  font-size:16px;  
-  margin-top:22px;  
-}  
-  
-.value{  
-  font-size:22px;  
-  margin-top:7px;  
-  word-break:break-word;  
-}  
-  
-.section{  
-  margin-top:55px;  
-}  
-  
-.section h2{  
-  font-size:34px;  
-  font-weight:400;  
-}  
-  
-.empty{  
-  padding:55px 25px;  
-  border:2px solid #273553;  
-  border-radius:35px;  
-  background:#080d20;  
-  color:#aeb5c5;  
-  font-size:19px;  
-  text-align:center;  
-}  
-  
-.message{  
-  margin-top:30px;  
-  padding:25px;  
-  border-radius:25px;  
-  background:#070c1c;  
-  text-align:center;  
-  color:#ffd52f;  
-  font-size:18px;  
-}  
-  
-.micOn{  
-  border-color:#00e6a8;  
-  color:#00e6a8;  
-  background:#063b32;  
-}  
-  
-.small{  
-  color:#9da6b8;  
-  font-size:15px;  
-  margin-top:12px;  
-  text-align:center;  
-}  
-</style>  </head>  <body>  <div class="container">  <h1>DD1 <span>Ghost Hunter</span></h1>  <div class="mic">🎙️</div>  <input  
-id="roomLink"  
-type="text"  
-placeholder="Paste ShareChat chatroom link here"  
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DD1 Ghost Hunter</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#050817;
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+
+.container{
+  max-width:700px;
+  margin:auto;
+  padding:28px 22px 60px;
+}
+
+h1{
+  font-size:38px;
+  font-weight:400;
+  margin:10px 0 35px;
+}
+
+h1 span{
+  color:#a23cff;
+}
+
+.mic{
+  text-align:center;
+  font-size:90px;
+  margin-bottom:35px;
+}
+
+input{
+  width:100%;
+  padding:20px;
+  border-radius:35px;
+  border:3px solid #8e3cff;
+  background:#080c1d;
+  color:#fff;
+  font-size:18px;
+  outline:none;
+}
+
+button{
+  width:100%;
+  padding:20px;
+  margin-top:25px;
+  border-radius:40px;
+  border:3px solid #a23cff;
+  background:#261044;
+  color:white;
+  font-size:20px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.join{
+  border:0;
+  background:linear-gradient(90deg,#ffb000,#ff3868);
+  color:#111;
+  font-size:25px;
+}
+
+.card{
+  margin-top:25px;
+  padding:28px;
+  border:2px solid #273553;
+  border-radius:35px;
+  background:#080d20;
+}
+
+.status{
+  font-size:22px;
+  color:#ffd52f;
+  margin-bottom:25px;
+}
+
+.label{
+  color:#7e879c;
+  font-size:16px;
+  margin-top:22px;
+}
+
+.value{
+  font-size:22px;
+  margin-top:7px;
+  word-break:break-word;
+}
+
+.section{
+  margin-top:55px;
+}
+
+.section h2{
+  font-size:34px;
+  font-weight:400;
+}
+
+.empty{
+  padding:55px 25px;
+  border:2px solid #273553;
+  border-radius:35px;
+  background:#080d20;
+  color:#aeb5c5;
+  font-size:19px;
+  text-align:center;
+}
+
+.message{
+  margin-top:30px;
+  padding:25px;
+  border-radius:25px;
+  background:#070c1c;
+  text-align:center;
+  color:#ffd52f;
+  font-size:18px;
+}
+
+.micOn{
+  border-color:#00e6a8;
+  color:#00e6a8;
+  background:#063b32;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>DD1 <span>Ghost Hunter</span></h1>
+
+<div class="mic">🎙️</div>
+
+<input
+  id="roomLink"
+  type="text"
+  placeholder="Paste ShareChat chatroom link here"
+  autocomplete="off"
 />
 
-<button class="join" onclick="joinRoom()">  
-JOIN  
-</button>  <div class="card">  <div id="roomDetected" class="status">  
-🟡 Waiting for room link  
-</div>  <div class="label">ROOM ID</div>  
-<div id="roomId" class="value">Data unavailable</div>  <div class="label">HOST</div>  
-<div id="host" class="value">Data unavailable</div>  <div class="label">ROOM</div>  
-<div id="roomName" class="value">Data unavailable</div>  <div class="label">ACTIVE ONLINE</div>  
-<div id="online" class="value">Data unavailable</div>  <div class="label">LIVE SPEAKERS</div>  
-<div id="speakerCount" class="value">Data unavailable</div>  <button id="micButton" onclick="toggleMic()">  
-🎙️ MICROPHONE OFF  
-</button>  <button onclick="checkIntegration()">  
-🔄 CHECK INTEGRATION DATA  
-</button>  </div>  <div class="section">  
-<h2>🎙️ LIVE SPEAKERS</h2>  <div id="speakers" class="empty">  
-No real live speaker data received.  
-</div>  
-</div>  <div class="section">  
-<h2>💬 REAL-TIME COMMENTS</h2>  <div id="comments" class="empty">  
-No real-time comment data received.  
-</div>  
-</div>  <div id="message" class="message">  
-🟡 No real integration response received yet.<br>  
-No fake data displayed.  
-</div>  </div>  <script>  
-  
-/* ==========================================  
-   WEBHOOK CONFIGURATION  
-   ========================================== */  
-  
-const WEBHOOK_URL =  
-"https://webhook.site/PASTE-YOUR-FULL-WEBHOOK-ID-HERE";  
-  
-  
-let currentRoom = "";  
-let microphoneStream = null;  
-let micOn = false;  
-  
-  
-/* ==========================================  
-   GET ROOM ID  
-   ========================================== */  
-  
-function getRoomId(link){  
-  
-  if(!link) return "";  
-  
-  const match =  
-    link.match(/chatroom\/([a-zA-Z0-9-]+)/);  
-  
-  return match ? match[1] : "";  
-}  
-  
-  
-/* ==========================================  
-   JOIN ROOM  
-   ========================================== */  
-  
-async function joinRoom(){  
-  
-  const link =  
-    document.getElementById("roomLink").value.trim();  
-  
-  if(!link.includes("sharechat.com/chatroom/")){  
-  
-    alert("Please paste a valid ShareChat chatroom link.");  
-    return;  
-  }  
-  
-  currentRoom = link;  
-  
-  const roomId = getRoomId(link);  
-  
-  document.getElementById("roomDetected").innerHTML =  
-    "🟢 Room link detected";  
-  
-  document.getElementById("roomId").textContent =  
-    roomId || "Data unavailable";  
-  
-  document.getElementById("message").innerHTML =  
-    "🟡 Sending integration request...<br>" +  
-    "No fake data displayed.";  
-  
-  await sendWebhook(roomId,link);  
-}  
-  
-  
-/* ==========================================  
-   SEND REAL ROOM REQUEST TO WEBHOOK  
-   ========================================== */  
-  
-async function sendWebhook(roomId,link){  
-  
-  if(WEBHOOK_URL.includes("PASTE-YOUR")){  
-  
-    document.getElementById("message").innerHTML =  
-      "🟡 Webhook URL not configured.<br>" +  
-      "No fake data displayed.";  
-  
-    return;  
-  }  
-  
-  const payload = {  
-  
-    source:"DD1 Ghost Hunter",  
-  
-    type:"sharechat_room_integration",  
-  
-    event:"room_join",  
-  
-    roomId:roomId,  
-  
-    roomLink:link,  
-  
-    timestamp:new Date().toISOString(),  
-  
-    userAgent:navigator.userAgent  
-  
-  };  
-  
-  
-  try{  
-  
-    const response = await fetch(  
-      WEBHOOK_URL,  
-      {  
-        method:"POST",  
-  
-        headers:{  
-          "Content-Type":"application/json"  
-        },  
-  
-        body:JSON.stringify(payload)  
-      }  
-    );  
-  
-  
-    if(response.ok){  
-  
-      document.getElementById("message").innerHTML =  
-        "🟢 Webhook request received.<br>" +  
-        "Waiting for real ShareChat integration data.";  
-  
-    }else{  
-  
-      document.getElementById("message").innerHTML =  
-        "🔴 Webhook request failed.<br>" +  
-        "No fake data displayed.";  
-    }  
-  
-  }catch(error){  
-  
-    document.getElementById("message").innerHTML =  
-      "🔴 Integration connection failed.<br>" +  
-      "No fake data displayed.";  
-  
-  }  
-  
-}  
-  
-  
-/* ==========================================  
-   CHECK INTEGRATION  
-   ========================================== */  
-  
-function checkIntegration(){  
-  
-  if(!currentRoom){  
-  
-    document.getElementById("message").innerHTML =  
-      "🟡 Paste a ShareChat room link first.";  
-  
-    return;  
-  }  
-  
-  document.getElementById("message").innerHTML =  
-    "🟡 Checking integration...<br>" +  
-    "Only real data will be displayed.";  
-  
-  const roomId = getRoomId(currentRoom);  
-  
-  sendWebhook(roomId,currentRoom);  
-}  
-  
-  
-/* ==========================================  
-   MICROPHONE  
-   ========================================== */  
-  
-async function toggleMic(){  
-  
-  const button =  
-    document.getElementById("micButton");  
-  
-  if(!micOn){  
-  
-    try{  
-  
-      microphoneStream =  
-        await navigator.mediaDevices.getUserMedia({  
-          audio:true  
-        });  
-  
-      micOn = true;  
-  
-      button.textContent =  
-        "🎙️ MICROPHONE ON";  
-  
-      button.classList.add("micOn");  
-  
-    }catch(error){  
-  
-      alert(  
-        "Microphone permission was not granted."  
-      );  
-  
-    }  
-  
-  }else{  
-  
-    if(microphoneStream){  
-  
-      microphoneStream  
-        .getTracks()  
-        .forEach(track => track.stop());  
-  
-    }  
-  
-    microphoneStream = null;  
-    micOn = false;  
-  
-    button.textContent =  
-      "🎙️ MICROPHONE OFF";  
-  
-    button.classList.remove("micOn");  
-  
-  }  
-  
-}  
-  
-  
-/* ==========================================  
-   REAL DATA ONLY  
-   ========================================== */  
-  
-function displayIntegrationData(data){  
-  
-  if(!data) return;  
-  
-  
-  if(data.host){  
-  
-    document.getElementById("host").textContent =  
-      data.host;  
-  }  
-  
-  
-  if(data.roomName){  
-  
-    document.getElementById("roomName").textContent =  
-      data.roomName;  
-  }  
-  
-  
-  if(Number.isFinite(data.activeOnline)){  
-  
-    document.getElementById("online").textContent =  
-      data.activeOnline;  
-  }  
-  
-  
-  if(Number.isFinite(data.liveSpeakers)){  
-  
-    document.getElementById("speakerCount").textContent =  
-      data.liveSpeakers;  
-  }  
-  
-  
-  if(Array.isArray(data.speakers) &&  
-     data.speakers.length > 0){  
-  
-    document.getElementById("speakers").innerHTML =  
-      data.speakers  
-        .map(name => "<div>"+escapeHTML(name)+"</div>")  
-        .join("");  
-  
-  }  
-  
-  
-  if(Array.isArray(data.comments) &&  
-     data.comments.length > 0){  
-  
-    document.getElementById("comments").innerHTML =  
-      data.comments  
-        .map(comment => "<div>"+escapeHTML(comment)+"</div>")  
-        .join("");  
-  
-  }  
-  
-  
-  document.getElementById("message").innerHTML =  
-    "🟢 Real integration data received.";  
-}  
-  
-  
-/* ==========================================  
-   SECURITY  
-   ========================================== */  
-  
-function escapeHTML(value){  
-  
-  return String(value)  
-    .replace(/&/g,"&amp;")  
-    .replace(/</g,"&lt;")  
-    .replace(/>/g,"&gt;")  
-    .replace(/"/g,"&quot;")  
-    .replace(/'/g,"&#039;");  
-  
-}  
-  
-</script>  </body>  
+<button class="join" onclick="joinRoom()">
+JOIN
+</button>
+
+<div class="card">
+
+<div id="roomDetected" class="status">
+🟡 Waiting for room link
+</div>
+
+<div class="label">ROOM ID</div>
+<div id="roomId" class="value">
+Data unavailable
+</div>
+
+<div class="label">HOST</div>
+<div id="host" class="value">
+Data unavailable
+</div>
+
+<div class="label">ROOM</div>
+<div id="roomName" class="value">
+Data unavailable
+</div>
+
+<div class="label">ACTIVE ONLINE</div>
+<div id="online" class="value">
+Data unavailable
+</div>
+
+<div class="label">LIVE SPEAKERS</div>
+<div id="speakerCount" class="value">
+Data unavailable
+</div>
+
+<button id="micButton" onclick="toggleMic()">
+🎙️ MICROPHONE OFF
+</button>
+
+<button onclick="checkIntegration()">
+🔄 CHECK INTEGRATION DATA
+</button>
+
+</div>
+
+<div class="section">
+<h2>🎙️ LIVE SPEAKERS</h2>
+
+<div id="speakers" class="empty">
+No real live speaker data received.
+</div>
+</div>
+
+<div class="section">
+<h2>💬 REAL-TIME COMMENTS</h2>
+
+<div id="comments" class="empty">
+No real-time comment data received.
+</div>
+</div>
+
+<div id="message" class="message">
+🟡 No real integration response received yet.<br>
+No fake data displayed.
+</div>
+
+</div>
+
+<script>
+
+/* ==========================================
+   WEBHOOK CONFIGURATION
+   ========================================== */
+
+const WEBHOOK_URL =
+"https://webhook.site/2338d37f-1343-4fbf-95c1-00a825da25a9";
+
+let currentRoom = "";
+let microphoneStream = null;
+let micOn = false;
+
+
+/* ==========================================
+   GET ROOM ID
+   ========================================== */
+
+function getRoomId(link){
+
+  if(!link) return "";
+
+  const match =
+    link.match(/chatroom\/([a-zA-Z0-9-]+)/);
+
+  return match ? match[1] : "";
+}
+
+
+/* ==========================================
+   JOIN ROOM
+   ========================================== */
+
+async function joinRoom(){
+
+  const link =
+    document.getElementById("roomLink")
+      .value.trim();
+
+  if(!link.includes("sharechat.com/chatroom/")){
+
+    alert(
+      "Please paste a valid ShareChat chatroom link."
+    );
+
+    return;
+  }
+
+  currentRoom = link;
+
+  const roomId = getRoomId(link);
+
+  document.getElementById("roomDetected").innerHTML =
+    "🟢 Room link detected";
+
+  document.getElementById("roomId").textContent =
+    roomId || "Data unavailable";
+
+  document.getElementById("message").innerHTML =
+    "🟡 Sending integration request...<br>" +
+    "No fake data displayed.";
+
+  await sendWebhook(roomId,link);
+}
+
+
+/* ==========================================
+   SEND ROOM REQUEST TO WEBHOOK
+   ========================================== */
+
+async function sendWebhook(roomId,link){
+
+  if(WEBHOOK_URL.includes("PASTE-YOUR")){
+
+    document.getElementById("message").innerHTML =
+      "🟡 Webhook URL not configured.<br>" +
+      "No fake data displayed.";
+
+    return;
+  }
+
+  const payload = {
+
+    source:"DD1 Ghost Hunter",
+
+    type:"sharechat_room_integration",
+
+    event:"room_join",
+
+    roomId:roomId,
+
+    roomLink:link,
+
+    timestamp:
+      new Date().toISOString(),
+
+    userAgent:
+      navigator.userAgent
+
+  };
+
+
+  try{
+
+    const response =
+      await fetch(
+        WEBHOOK_URL,
+        {
+          method:"POST",
+
+          headers:{
+            "Content-Type":"application/json"
+          },
+
+          body:JSON.stringify(payload)
+        }
+      );
+
+
+    if(response.ok){
+
+      document.getElementById("message").innerHTML =
+        "🟢 Webhook request received.<br>" +
+        "Waiting for real ShareChat integration data.";
+
+    }else{
+
+      document.getElementById("message").innerHTML =
+        "🔴 Webhook request failed.<br>" +
+        "No fake data displayed.";
+
+    }
+
+  }catch(error){
+
+    document.getElementById("message").innerHTML =
+      "🔴 Integration connection failed.<br>" +
+      "No fake data displayed.";
+
+    console.error(error);
+
+  }
+
+}
+
+
+/* ==========================================
+   CHECK INTEGRATION
+   ========================================== */
+
+function checkIntegration(){
+
+  if(!currentRoom){
+
+    document.getElementById("message").innerHTML =
+      "🟡 Paste a ShareChat room link first.";
+
+    return;
+  }
+
+  document.getElementById("message").innerHTML =
+    "🟡 Checking integration...<br>" +
+    "Only real data will be displayed.";
+
+  const roomId =
+    getRoomId(currentRoom);
+
+  sendWebhook(roomId,currentRoom);
+}
+
+
+/* ==========================================
+   MICROPHONE
+   ========================================== */
+
+async function toggleMic(){
+
+  const button =
+    document.getElementById("micButton");
+
+
+  if(!micOn){
+
+    try{
+
+      microphoneStream =
+        await navigator.mediaDevices.getUserMedia({
+          audio:true
+        });
+
+      micOn = true;
+
+      button.textContent =
+        "🎙️ MICROPHONE ON";
+
+      button.classList.add("micOn");
+
+    }catch(error){
+
+      alert(
+        "Microphone permission was not granted."
+      );
+
+    }
+
+  }else{
+
+    if(microphoneStream){
+
+      microphoneStream
+        .getTracks()
+        .forEach(
+          track => track.stop()
+        );
+
+    }
+
+    microphoneStream = null;
+
+    micOn = false;
+
+    button.textContent =
+      "🎙️ MICROPHONE OFF";
+
+    button.classList.remove("micOn");
+
+  }
+
+}
+
+
+/* ==========================================
+   REAL DATA ONLY
+   ========================================== */
+
+function displayIntegrationData(data){
+
+  if(!data) return;
+
+
+  if(data.host){
+
+    document.getElementById("host")
+      .textContent = data.host;
+
+  }
+
+
+  if(data.roomName){
+
+    document.getElementById("roomName")
+      .textContent = data.roomName;
+
+  }
+
+
+  if(Number.isFinite(data.activeOnline)){
+
+    document.getElementById("online")
+      .textContent = data.activeOnline;
+
+  }
+
+
+  if(Number.isFinite(data.liveSpeakers)){
+
+    document.getElementById("speakerCount")
+      .textContent = data.liveSpeakers;
+
+  }
+
+
+  if(
+    Array.isArray(data.speakers) &&
+    data.speakers.length > 0
+  ){
+
+    document.getElementById("speakers")
+      .innerHTML =
+      data.speakers
+        .map(
+          name =>
+            "<div>" +
+            escapeHTML(name) +
+            "</div>"
+        )
+        .join("");
+
+  }
+
+
+  if(
+    Array.isArray(data.comments) &&
+    data.comments.length > 0
+  ){
+
+    document.getElementById("comments")
+      .innerHTML =
+      data.comments
+        .map(
+          comment =>
+            "<div>" +
+            escapeHTML(comment) +
+            "</div>"
+        )
+        .join("");
+
+  }
+
+
+  document.getElementById("message").innerHTML =
+    "🟢 Real integration data received.";
+
+}
+
+
+/* ==========================================
+   SECURITY
+   ========================================== */
+
+function escapeHTML(value){
+
+  return String(value)
+
+    .replace(/&/g,"&amp;")
+
+    .replace(/</g,"&lt;")
+
+    .replace(/>/g,"&gt;")
+
+    .replace(/"/g,"&quot;")
+
+    .replace(/'/g,"&#039;");
+
+}
+
+</script>
+
+</body>
 </html>
