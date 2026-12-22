@@ -200,9 +200,14 @@ No fake data displayed.
 const WEBHOOK_URL =
 "https://webhook.site/2338d37f-1343-4fbf-95c1-00a825da25a9";
 
-let currentRoom = "";
+let currentRoom =
+localStorage.getItem("dd1_room_link") || "";
+
 let microphoneStream = null;
 let micOn = false;
+
+
+/* ROOM ID */
 
 function getRoomId(link){
 
@@ -214,19 +219,23 @@ function getRoomId(link){
   return match ? match[1] : "";
 }
 
-async function joinRoom(){
 
-  const link =
-    document.getElementById("roomLink")
-    .value.trim();
+/* SET ROOM */
+
+function setRoom(link){
+
+  link = (link || "").trim();
 
   if(!link.includes("sharechat.com/chatroom/")){
-
-    alert("Please paste a valid ShareChat chatroom link.");
-    return;
+    return false;
   }
 
   currentRoom = link;
+
+  localStorage.setItem(
+    "dd1_room_link",
+    link
+  );
 
   const roomId = getRoomId(link);
 
@@ -236,17 +245,46 @@ async function joinRoom(){
   document.getElementById("roomId").textContent =
     roomId || "Data unavailable";
 
+  return true;
+}
+
+
+/* JOIN */
+
+async function joinRoom(){
+
+  const link =
+    document.getElementById("roomLink")
+    .value.trim();
+
+  if(!setRoom(link)){
+
+    alert(
+      "Please paste a valid ShareChat chatroom link."
+    );
+
+    return;
+  }
+
   document.getElementById("message").innerHTML =
     "🟡 Sending integration request...<br>" +
     "No fake data displayed.";
 
-  await sendWebhook(roomId,link);
+  await sendWebhook(
+    getRoomId(link),
+    link,
+    "room_join"
+  );
 }
 
 
-/* WEBHOOK REQUEST */
+/* WEBHOOK */
 
-async function sendWebhook(roomId,link){
+async function sendWebhook(
+  roomId,
+  link,
+  eventType
+){
 
   const payload = {
 
@@ -254,7 +292,7 @@ async function sendWebhook(roomId,link){
 
     type:"sharechat_room_integration",
 
-    event:"room_join",
+    event:eventType,
 
     roomId:roomId,
 
@@ -274,7 +312,8 @@ async function sendWebhook(roomId,link){
       mode:"no-cors",
 
       headers:{
-        "Content-Type":"text/plain;charset=UTF-8"
+        "Content-Type":
+        "text/plain;charset=UTF-8"
       },
 
       body:JSON.stringify(payload)
@@ -283,7 +322,7 @@ async function sendWebhook(roomId,link){
 
     document.getElementById("message").innerHTML =
       "🟢 Integration request sent.<br>" +
-      "Check Webhook for the request.<br>" +
+      "Webhook request sent successfully.<br>" +
       "No fake data displayed.";
 
   }catch(error){
@@ -299,9 +338,30 @@ async function sendWebhook(roomId,link){
 
 /* CHECK INTEGRATION */
 
-function checkIntegration(){
+async function checkIntegration(){
 
-  if(!currentRoom){
+  /*
+   * First try the currently typed link.
+   * If empty, use the saved link.
+   */
+
+  const typedLink =
+    document.getElementById("roomLink")
+    .value.trim();
+
+  const link =
+    typedLink ||
+    currentRoom ||
+    localStorage.getItem("dd1_room_link") ||
+    "";
+
+  /*
+   * Important fix:
+   * Even after refresh, the saved room link
+   * is restored and can be checked.
+   */
+
+  if(!setRoom(link)){
 
     document.getElementById("message").innerHTML =
       "🟡 Paste a ShareChat room link first.";
@@ -309,14 +369,43 @@ function checkIntegration(){
     return;
   }
 
-  const roomId = getRoomId(currentRoom);
+  const roomId =
+    getRoomId(link);
 
   document.getElementById("message").innerHTML =
     "🟡 Sending integration check...<br>" +
     "Only real data will be displayed.";
 
-  sendWebhook(roomId,currentRoom);
+  await sendWebhook(
+    roomId,
+    link,
+    "integration_check"
+  );
 }
+
+
+/* RESTORE ROOM AFTER REFRESH */
+
+window.addEventListener(
+  "DOMContentLoaded",
+  function(){
+
+    const savedRoom =
+      localStorage.getItem("dd1_room_link");
+
+    if(savedRoom){
+
+      document.getElementById("roomLink")
+        .value = savedRoom;
+
+      setRoom(savedRoom);
+
+      document.getElementById("message").innerHTML =
+        "🟢 Saved ShareChat room restored.<br>" +
+        "No fake data displayed.";
+    }
+  }
+);
 
 
 /* MICROPHONE */
@@ -344,7 +433,9 @@ async function toggleMic(){
 
     }catch(error){
 
-      alert("Microphone permission was not granted.");
+      alert(
+        "Microphone permission was not granted."
+      );
 
     }
 
@@ -354,11 +445,13 @@ async function toggleMic(){
 
       microphoneStream
       .getTracks()
-      .forEach(track => track.stop());
-
+      .forEach(
+        track => track.stop()
+      );
     }
 
     microphoneStream = null;
+
     micOn = false;
 
     button.textContent =
