@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>DD1 Ghost Hunter</title>
 
 <style>
@@ -28,9 +27,7 @@ h1{
   margin:10px 0 35px;
 }
 
-h1 span{
-  color:#a23cff;
-}
+h1 span{color:#a23cff}
 
 .mic{
   text-align:center;
@@ -59,7 +56,6 @@ button{
   color:white;
   font-size:20px;
   font-weight:bold;
-  cursor:pointer;
 }
 
 .join{
@@ -95,9 +91,7 @@ button{
   word-break:break-word;
 }
 
-.section{
-  margin-top:55px;
-}
+.section{margin-top:55px}
 
 .section h2{
   font-size:34px;
@@ -129,7 +123,6 @@ button{
   color:#00e6a8;
   background:#063b32;
 }
-
 </style>
 </head>
 
@@ -142,15 +135,13 @@ button{
 <div class="mic">🎙️</div>
 
 <input
-  id="roomLink"
-  type="text"
-  placeholder="Paste ShareChat chatroom link here"
-  autocomplete="off"
-/>
+ id="roomLink"
+ type="text"
+ placeholder="Paste ShareChat chatroom link here"
+ autocomplete="off"
+>
 
-<button class="join" onclick="joinRoom()">
-JOIN
-</button>
+<button class="join" onclick="joinRoom()">JOIN</button>
 
 <div class="card">
 
@@ -159,29 +150,19 @@ JOIN
 </div>
 
 <div class="label">ROOM ID</div>
-<div id="roomId" class="value">
-Data unavailable
-</div>
+<div id="roomId" class="value">Data unavailable</div>
 
 <div class="label">HOST</div>
-<div id="host" class="value">
-Data unavailable
-</div>
+<div id="host" class="value">Data unavailable</div>
 
 <div class="label">ROOM</div>
-<div id="roomName" class="value">
-Data unavailable
-</div>
+<div id="roomName" class="value">Data unavailable</div>
 
 <div class="label">ACTIVE ONLINE</div>
-<div id="online" class="value">
-Data unavailable
-</div>
+<div id="online" class="value">Data unavailable</div>
 
 <div class="label">LIVE SPEAKERS</div>
-<div id="speakerCount" class="value">
-Data unavailable
-</div>
+<div id="speakerCount" class="value">Data unavailable</div>
 
 <button id="micButton" onclick="toggleMic()">
 🎙️ MICROPHONE OFF
@@ -195,7 +176,6 @@ Data unavailable
 
 <div class="section">
 <h2>🎙️ LIVE SPEAKERS</h2>
-
 <div id="speakers" class="empty">
 No real live speaker data received.
 </div>
@@ -203,7 +183,6 @@ No real live speaker data received.
 
 <div class="section">
 <h2>💬 REAL-TIME COMMENTS</h2>
-
 <div id="comments" class="empty">
 No real-time comment data received.
 </div>
@@ -218,21 +197,12 @@ No fake data displayed.
 
 <script>
 
-/* ==========================================
-   WEBHOOK CONFIGURATION
-   ========================================== */
-
 const WEBHOOK_URL =
 "https://webhook.site/2338d37f-1343-4fbf-95c1-00a825da25a9";
 
 let currentRoom = "";
 let microphoneStream = null;
 let micOn = false;
-
-
-/* ==========================================
-   GET ROOM ID
-   ========================================== */
 
 function getRoomId(link){
 
@@ -244,23 +214,15 @@ function getRoomId(link){
   return match ? match[1] : "";
 }
 
-
-/* ==========================================
-   JOIN ROOM
-   ========================================== */
-
 async function joinRoom(){
 
   const link =
     document.getElementById("roomLink")
-      .value.trim();
+    .value.trim();
 
   if(!link.includes("sharechat.com/chatroom/")){
 
-    alert(
-      "Please paste a valid ShareChat chatroom link."
-    );
-
+    alert("Please paste a valid ShareChat chatroom link.");
     return;
   }
 
@@ -282,20 +244,9 @@ async function joinRoom(){
 }
 
 
-/* ==========================================
-   SEND ROOM REQUEST TO WEBHOOK
-   ========================================== */
+/* WEBHOOK REQUEST */
 
 async function sendWebhook(roomId,link){
-
-  if(WEBHOOK_URL.includes("PASTE-YOUR")){
-
-    document.getElementById("message").innerHTML =
-      "🟡 Webhook URL not configured.<br>" +
-      "No fake data displayed.";
-
-    return;
-  }
 
   const payload = {
 
@@ -309,62 +260,44 @@ async function sendWebhook(roomId,link){
 
     roomLink:link,
 
-    timestamp:
-      new Date().toISOString(),
+    timestamp:new Date().toISOString(),
 
-    userAgent:
-      navigator.userAgent
-
+    userAgent:navigator.userAgent
   };
-
 
   try{
 
-    const response =
-      await fetch(
-        WEBHOOK_URL,
-        {
-          method:"POST",
+    await fetch(WEBHOOK_URL,{
 
-          headers:{
-            "Content-Type":"application/json"
-          },
+      method:"POST",
 
-          body:JSON.stringify(payload)
-        }
-      );
+      mode:"no-cors",
 
+      headers:{
+        "Content-Type":"text/plain;charset=UTF-8"
+      },
 
-    if(response.ok){
+      body:JSON.stringify(payload)
 
-      document.getElementById("message").innerHTML =
-        "🟢 Webhook request received.<br>" +
-        "Waiting for real ShareChat integration data.";
+    });
 
-    }else{
-
-      document.getElementById("message").innerHTML =
-        "🔴 Webhook request failed.<br>" +
-        "No fake data displayed.";
-
-    }
+    document.getElementById("message").innerHTML =
+      "🟢 Integration request sent.<br>" +
+      "Check Webhook for the request.<br>" +
+      "No fake data displayed.";
 
   }catch(error){
 
     document.getElementById("message").innerHTML =
-      "🔴 Integration connection failed.<br>" +
+      "🔴 Integration request failed.<br>" +
       "No fake data displayed.";
 
     console.error(error);
-
   }
-
 }
 
 
-/* ==========================================
-   CHECK INTEGRATION
-   ========================================== */
+/* CHECK INTEGRATION */
 
 function checkIntegration(){
 
@@ -376,26 +309,22 @@ function checkIntegration(){
     return;
   }
 
-  document.getElementById("message").innerHTML =
-    "🟡 Checking integration...<br>" +
-    "Only real data will be displayed.";
+  const roomId = getRoomId(currentRoom);
 
-  const roomId =
-    getRoomId(currentRoom);
+  document.getElementById("message").innerHTML =
+    "🟡 Sending integration check...<br>" +
+    "Only real data will be displayed.";
 
   sendWebhook(roomId,currentRoom);
 }
 
 
-/* ==========================================
-   MICROPHONE
-   ========================================== */
+/* MICROPHONE */
 
 async function toggleMic(){
 
   const button =
     document.getElementById("micButton");
-
 
   if(!micOn){
 
@@ -415,9 +344,7 @@ async function toggleMic(){
 
     }catch(error){
 
-      alert(
-        "Microphone permission was not granted."
-      );
+      alert("Microphone permission was not granted.");
 
     }
 
@@ -426,130 +353,19 @@ async function toggleMic(){
     if(microphoneStream){
 
       microphoneStream
-        .getTracks()
-        .forEach(
-          track => track.stop()
-        );
+      .getTracks()
+      .forEach(track => track.stop());
 
     }
 
     microphoneStream = null;
-
     micOn = false;
 
     button.textContent =
       "🎙️ MICROPHONE OFF";
 
     button.classList.remove("micOn");
-
   }
-
-}
-
-
-/* ==========================================
-   REAL DATA ONLY
-   ========================================== */
-
-function displayIntegrationData(data){
-
-  if(!data) return;
-
-
-  if(data.host){
-
-    document.getElementById("host")
-      .textContent = data.host;
-
-  }
-
-
-  if(data.roomName){
-
-    document.getElementById("roomName")
-      .textContent = data.roomName;
-
-  }
-
-
-  if(Number.isFinite(data.activeOnline)){
-
-    document.getElementById("online")
-      .textContent = data.activeOnline;
-
-  }
-
-
-  if(Number.isFinite(data.liveSpeakers)){
-
-    document.getElementById("speakerCount")
-      .textContent = data.liveSpeakers;
-
-  }
-
-
-  if(
-    Array.isArray(data.speakers) &&
-    data.speakers.length > 0
-  ){
-
-    document.getElementById("speakers")
-      .innerHTML =
-      data.speakers
-        .map(
-          name =>
-            "<div>" +
-            escapeHTML(name) +
-            "</div>"
-        )
-        .join("");
-
-  }
-
-
-  if(
-    Array.isArray(data.comments) &&
-    data.comments.length > 0
-  ){
-
-    document.getElementById("comments")
-      .innerHTML =
-      data.comments
-        .map(
-          comment =>
-            "<div>" +
-            escapeHTML(comment) +
-            "</div>"
-        )
-        .join("");
-
-  }
-
-
-  document.getElementById("message").innerHTML =
-    "🟢 Real integration data received.";
-
-}
-
-
-/* ==========================================
-   SECURITY
-   ========================================== */
-
-function escapeHTML(value){
-
-  return String(value)
-
-    .replace(/&/g,"&amp;")
-
-    .replace(/</g,"&lt;")
-
-    .replace(/>/g,"&gt;")
-
-    .replace(/"/g,"&quot;")
-
-    .replace(/'/g,"&#039;");
-
 }
 
 </script>
