@@ -2,11 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
 <title>Banjara Huli</title>
 
 <style>
-*{box-sizing:border-box}
+*{
+  box-sizing:border-box;
+}
 
 body{
   margin:0;
@@ -67,6 +71,7 @@ button{
   color:white;
   font-size:18px;
   font-weight:bold;
+  cursor:pointer;
 }
 
 .connect{
@@ -106,6 +111,29 @@ button{
   text-align:center;
   color:#aeb5c5;
   font-size:16px;
+  line-height:1.5;
+}
+
+.room-info{
+  margin-top:18px;
+  padding:18px;
+  border-radius:22px;
+  background:#080d20;
+  border:1px solid #273553;
+  display:none;
+}
+
+.room-info div{
+  padding:8px 0;
+}
+
+.label{
+  color:#8d94a8;
+}
+
+.value{
+  color:#fff;
+  word-break:break-all;
 }
 </style>
 </head>
@@ -127,7 +155,7 @@ button{
 
 <div class="buttons">
 
-  <button onclick="pasteLink()">
+  <button id="pasteButton" onclick="pasteLink()">
     PASTE
   </button>
 
@@ -153,6 +181,20 @@ button{
   Paste your ShareChat room link.
 </div>
 
+<div id="roomInfo" class="room-info">
+  <div>
+    <span class="label">Room:</span>
+    <span id="roomValue" class="value"></span>
+  </div>
+
+  <div>
+    <span class="label">Integration:</span>
+    <span id="integrationValue" class="value">
+      Not connected
+    </span>
+  </div>
+</div>
+
 </div>
 
 <script>
@@ -164,7 +206,7 @@ let microphoneStream = null;
 let micOn = false;
 
 
-/* RESTORE SAVED LINK */
+/* RESTORE SAVED ROOM */
 
 window.addEventListener("DOMContentLoaded", () => {
 
@@ -173,15 +215,65 @@ window.addEventListener("DOMContentLoaded", () => {
     document.getElementById("roomLink").value =
       currentRoom;
 
-    document.getElementById("status").textContent =
-      "🟢 READY";
+    showRoomInfo(currentRoom);
 
-    document.getElementById("message").textContent =
-      "Saved room link restored.";
+    setStatus(
+      "🟡 ROOM SAVED",
+      "#ffd52f"
+    );
+
+    setMessage(
+      "Saved room link restored. Integration has not been connected."
+    );
 
   }
 
 });
+
+
+/* STATUS */
+
+function setStatus(text,color){
+
+  const status =
+    document.getElementById("status");
+
+  status.textContent = text;
+  status.style.color = color;
+}
+
+
+/* MESSAGE */
+
+function setMessage(text){
+
+  document.getElementById("message")
+    .textContent = text;
+
+}
+
+
+/* ROOM LINK CHECK */
+
+function isShareChatRoomLink(link){
+
+  try{
+
+    const url = new URL(link);
+
+    return (
+      url.hostname === "sharechat.com" ||
+      url.hostname === "www.sharechat.com"
+    ) &&
+    url.pathname.includes("/chatroom/");
+
+  }catch(error){
+
+    return false;
+
+  }
+
+}
 
 
 /* PASTE */
@@ -190,23 +282,36 @@ async function pasteLink(){
 
   try{
 
-    const text =
-      await navigator.clipboard.readText();
+    if(!navigator.clipboard){
 
-    if(text){
-
-      document.getElementById("roomLink").value =
-        text;
-
-      document.getElementById("message").textContent =
-        "Room link pasted.";
+      throw new Error("Clipboard unavailable");
 
     }
 
+    const text =
+      await navigator.clipboard.readText();
+
+    if(!text.trim()){
+
+      setMessage(
+        "Clipboard is empty. Paste the room link manually."
+      );
+
+      return;
+    }
+
+    document.getElementById("roomLink").value =
+      text.trim();
+
+    setMessage(
+      "Room link pasted. Press CONNECT."
+    );
+
   }catch(error){
 
-    document.getElementById("message").textContent =
-      "Paste manually into the ROOM LINK / ID box.";
+    setMessage(
+      "Paste manually into the ROOM LINK / ID box."
+    );
 
   }
 
@@ -217,29 +322,38 @@ async function pasteLink(){
 
 function connectRoom(){
 
+  const input =
+    document.getElementById("roomLink");
+
   const link =
-    document.getElementById("roomLink")
-    .value.trim();
+    input.value.trim();
+
 
   if(!link){
 
-    document.getElementById("status").textContent =
-      "🔴 ROOM LINK REQUIRED";
+    setStatus(
+      "🔴 ROOM LINK REQUIRED",
+      "#ff4d6d"
+    );
 
-    document.getElementById("message").textContent =
-      "Paste a ShareChat room link first.";
+    setMessage(
+      "Paste a ShareChat room link first."
+    );
 
     return;
   }
 
 
-  if(!link.includes("sharechat.com/chatroom/")){
+  if(!isShareChatRoomLink(link)){
 
-    document.getElementById("status").textContent =
-      "🔴 INVALID ROOM LINK";
+    setStatus(
+      "🔴 INVALID ROOM LINK",
+      "#ff4d6d"
+    );
 
-    document.getElementById("message").textContent =
-      "Please enter a valid ShareChat chatroom link.";
+    setMessage(
+      "Enter a valid ShareChat chatroom link."
+    );
 
     return;
   }
@@ -253,11 +367,49 @@ function connectRoom(){
   );
 
 
-  document.getElementById("status").textContent =
-    "🟢 ROOM CONNECTED";
+  showRoomInfo(link);
 
-  document.getElementById("message").textContent =
-    "Room link connected. Voice requires the authorized ShareChat integration.";
+
+  /*
+    IMPORTANT:
+    This does NOT claim that Banjara Huli
+    is connected to ShareChat.
+
+    Real room/voice data requires an
+    authorized ShareChat integration/API.
+  */
+
+  setStatus(
+    "🟡 LINK VERIFIED",
+    "#ffd52f"
+  );
+
+  setMessage(
+    "Room link is saved. Real voice/room data requires authorized ShareChat integration."
+  );
+
+}
+
+
+/* SHOW ROOM INFO */
+
+function showRoomInfo(link){
+
+  const box =
+    document.getElementById("roomInfo");
+
+  const roomValue =
+    document.getElementById("roomValue");
+
+  const integrationValue =
+    document.getElementById("integrationValue");
+
+  box.style.display = "block";
+
+  roomValue.textContent = link;
+
+  integrationValue.textContent =
+    "Not connected";
 
 }
 
@@ -274,8 +426,10 @@ async function toggleMic(){
 
     try{
 
-      if(!navigator.mediaDevices ||
-         !navigator.mediaDevices.getUserMedia){
+      if(
+        !navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia
+      ){
 
         throw new Error(
           "Microphone unavailable"
@@ -299,8 +453,9 @@ async function toggleMic(){
       button.classList.add("mic-on");
 
 
-      document.getElementById("message").textContent =
-        "Microphone permission granted.";
+      setMessage(
+        "Microphone permission granted. This microphone is not connected to ShareChat voice."
+      );
 
     }
 
@@ -308,8 +463,14 @@ async function toggleMic(){
 
       console.error(error);
 
-      document.getElementById("message").textContent =
-        "Microphone permission was not granted.";
+      setStatus(
+        "🟡 READY",
+        "#ffd52f"
+      );
+
+      setMessage(
+        "Microphone permission was not granted."
+      );
 
     }
 
@@ -327,7 +488,6 @@ async function toggleMic(){
 
 
     microphoneStream = null;
-
     micOn = false;
 
 
@@ -337,8 +497,9 @@ async function toggleMic(){
     button.classList.remove("mic-on");
 
 
-    document.getElementById("message").textContent =
-      "Microphone OFF.";
+    setMessage(
+      "Microphone OFF."
+    );
 
   }
 
