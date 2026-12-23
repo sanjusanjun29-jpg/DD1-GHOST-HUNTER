@@ -18,10 +18,22 @@ app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
+/* DD1 INTEGRATION STATUS */
+
+app.get("/api/integration/status", (req, res) => {
+  res.json({
+    ok: true,
+    integrationReady: false,
+    realShareChatData: false,
+    fakeData: false,
+    message:
+      "ShareChat integration access/API credentials are not configured."
+  });
+});
+
 /* DD1 INTEGRATION ENDPOINT */
 
 app.post("/api/integration", (req, res) => {
-
   const {
     roomId,
     roomLink,
@@ -42,18 +54,21 @@ app.post("/api/integration", (req, res) => {
     time: new Date().toISOString()
   });
 
-  /*
-   * No fake data is created here.
-   * Real Host, Room, Online, Speakers and
-   * Comments require authorized ShareChat
-   * integration/API data.
-   */
+  // IMPORTANT:
+  // Do not create fake Host, Online,
+  // Speakers or Comments data.
 
-  res.json({
+  return res.json({
     ok: true,
-    roomId: roomId,
-    roomLink: roomLink,
+    roomId,
+    roomLink,
     dataAvailable: false,
+    host: null,
+    room: null,
+    activeOnline: null,
+    liveSpeakers: [],
+    comments: [],
+    fakeData: false,
     message:
       "Integration request received. No real ShareChat data available yet."
   });
